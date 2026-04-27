@@ -1,0 +1,313 @@
+{
+  "meta": {
+    "title": "The Daily Reflection Tree",
+    "version": "1.0",
+    "runtime_policy": "No LLM calls at runtime. Deterministic fixed-option tree.",
+    "axes": [
+      "axis1:locus",
+      "axis2:orientation",
+      "axis3:radius"
+    ]
+  },
+  "startNodeId": "START",
+  "nodes": [
+    {
+      "id": "START",
+      "parentId": null,
+      "type": "start",
+      "text": "Good evening. This is a short reflection to help you notice how you showed up today.",
+      "target": "OPEN_MOOD"
+    },
+    {
+      "id": "OPEN_MOOD",
+      "parentId": "START",
+      "type": "question",
+      "text": "If you had to name the shape of today, which word fits best?",
+      "options": ["Steady", "Messy", "Heavy", "Energizing"],
+      "target": "D_OPEN_MOOD"
+    },
+    {
+      "id": "D_OPEN_MOOD",
+      "parentId": "OPEN_MOOD",
+      "type": "decision",
+      "rules": [
+        {"ifAnswer": {"node": "OPEN_MOOD", "in": ["Steady", "Energizing"]}, "target": "A1_Q1_HIGH"},
+        {"ifAnswer": {"node": "OPEN_MOOD", "in": ["Messy", "Heavy"]}, "target": "A1_Q1_LOW"}
+      ]
+    },
+    {
+      "id": "A1_Q1_HIGH",
+      "parentId": "D_OPEN_MOOD",
+      "type": "question",
+      "axis": "axis1",
+      "text": "You chose '{OPEN_MOOD.answer}'. When something went well today, what most helped it happen?",
+      "options": [
+        {"label": "I prepared or followed through", "signal": "axis1:internal", "target": "A1_Q2_CHOICE"},
+        {"label": "I adapted when the situation changed", "signal": "axis1:internal", "target": "A1_Q2_CHOICE"},
+        {"label": "Other people carried it", "signal": "axis1:external", "target": "A1_Q2_CHOICE"},
+        {"label": "It mostly just worked out", "signal": "axis1:external", "target": "A1_Q2_CHOICE"}
+      ]
+    },
+    {
+      "id": "A1_Q1_LOW",
+      "parentId": "D_OPEN_MOOD",
+      "type": "question",
+      "axis": "axis1",
+      "text": "You chose '{OPEN_MOOD.answer}'. When the day got difficult, what was your first instinct?",
+      "options": [
+        {"label": "Find one thing I could control", "signal": "axis1:internal", "target": "A1_Q2_CHOICE"},
+        {"label": "Ask for help or clarity", "signal": "axis1:internal", "target": "A1_Q2_CHOICE"},
+        {"label": "Feel stuck because others blocked me", "signal": "axis1:external", "target": "A1_Q2_CHOICE"},
+        {"label": "Wait for the situation to improve", "signal": "axis1:external", "target": "A1_Q2_CHOICE"}
+      ]
+    },
+    {
+      "id": "A1_Q2_CHOICE",
+      "parentId": "A1_Q1_HIGH/A1_Q1_LOW",
+      "type": "question",
+      "axis": "axis1",
+      "text": "Think of one imperfect moment today. Where was your smallest real choice?",
+      "options": [
+        {"label": "In how I responded", "signal": "axis1:internal", "target": "A1_Q3_LEARNING"},
+        {"label": "In what I asked for", "signal": "axis1:internal", "target": "A1_Q3_LEARNING"},
+        {"label": "I do not think I had a choice", "signal": "axis1:external", "target": "A1_Q3_LEARNING"},
+        {"label": "The choice belonged mostly to someone else", "signal": "axis1:external", "target": "A1_Q3_LEARNING"}
+      ]
+    },
+    {
+      "id": "A1_Q3_LEARNING",
+      "parentId": "A1_Q2_CHOICE",
+      "type": "question",
+      "axis": "axis1",
+      "text": "What would make tomorrow slightly more within your influence?",
+      "options": [
+        {"label": "Prepare one thing before it becomes urgent", "signal": "axis1:internal", "target": "D_A1_DOMINANT"},
+        {"label": "Name the constraint earlier", "signal": "axis1:internal", "target": "D_A1_DOMINANT"},
+        {"label": "Hope others respond faster", "signal": "axis1:external", "target": "D_A1_DOMINANT"},
+        {"label": "Avoid the messy part if possible", "signal": "axis1:external", "target": "D_A1_DOMINANT"}
+      ]
+    },
+    {
+      "id": "D_A1_DOMINANT",
+      "parentId": "A1_Q3_LEARNING",
+      "type": "decision",
+      "rules": [
+        {"ifDominant": {"axis": "axis1", "pole": "internal"}, "target": "A1_R_INTERNAL"},
+        {"ifDominant": {"axis": "axis1", "pole": "external"}, "target": "A1_R_EXTERNAL"}
+      ],
+      "defaultTarget": "A1_R_BALANCED"
+    },
+    {
+      "id": "A1_R_INTERNAL",
+      "parentId": "D_A1_DOMINANT",
+      "type": "reflection",
+      "text": "Today, you noticed your own hand in the outcome. That does not mean you controlled everything; it means you found a place to act.",
+      "target": "BRIDGE_1_2"
+    },
+    {
+      "id": "A1_R_EXTERNAL",
+      "parentId": "D_A1_DOMINANT",
+      "type": "reflection",
+      "text": "Today may have felt shaped by other people or circumstances. That can be true. The useful question is smaller: where was one inch of response still yours?",
+      "target": "BRIDGE_1_2"
+    },
+    {
+      "id": "A1_R_BALANCED",
+      "parentId": "D_A1_DOMINANT",
+      "type": "reflection",
+      "text": "You saw both sides: real constraints and real choices. That balanced view is often the beginning of better action.",
+      "target": "BRIDGE_1_2"
+    },
+    {
+      "id": "BRIDGE_1_2",
+      "parentId": "A1_R_INTERNAL/A1_R_EXTERNAL/A1_R_BALANCED",
+      "type": "bridge",
+      "text": "Now shift from what happened to what you gave. Agency becomes stronger when it turns into contribution.",
+      "target": "A2_Q1_INTERACTION"
+    },
+    {
+      "id": "A2_Q1_INTERACTION",
+      "parentId": "BRIDGE_1_2",
+      "type": "question",
+      "axis": "axis2",
+      "text": "In one interaction today, which role did you most naturally take?",
+      "options": [
+        {"label": "I helped someone move forward", "signal": "axis2:contribution", "target": "A2_Q2_EXPECTATION"},
+        {"label": "I shared knowledge or context", "signal": "axis2:contribution", "target": "A2_Q2_EXPECTATION"},
+        {"label": "I waited to be recognized", "signal": "axis2:entitlement", "target": "A2_Q2_EXPECTATION"},
+        {"label": "I focused on what I was not getting", "signal": "axis2:entitlement", "target": "A2_Q2_EXPECTATION"}
+      ]
+    },
+    {
+      "id": "A2_Q2_EXPECTATION",
+      "parentId": "A2_Q1_INTERACTION",
+      "type": "question",
+      "axis": "axis2",
+      "text": "When your effort was noticed or unnoticed today, what did you pay attention to first?",
+      "options": [
+        {"label": "Whether the work helped the outcome", "signal": "axis2:contribution", "target": "A2_Q3_EXTRA"},
+        {"label": "Whether someone else benefited", "signal": "axis2:contribution", "target": "A2_Q3_EXTRA"},
+        {"label": "Whether I got enough credit", "signal": "axis2:entitlement", "target": "A2_Q3_EXTRA"},
+        {"label": "Whether others did their fair share", "signal": "axis2:entitlement", "target": "A2_Q3_EXTRA"}
+      ]
+    },
+    {
+      "id": "A2_Q3_EXTRA",
+      "parentId": "A2_Q2_EXPECTATION",
+      "type": "question",
+      "axis": "axis2",
+      "text": "Which sentence is closest to one thing you did today?",
+      "options": [
+        {"label": "I made something easier for someone", "signal": "axis2:contribution", "target": "D_A2_DOMINANT"},
+        {"label": "I protected quality even when it was inconvenient", "signal": "axis2:contribution", "target": "D_A2_DOMINANT"},
+        {"label": "I felt my effort should have earned more", "signal": "axis2:entitlement", "target": "D_A2_DOMINANT"},
+        {"label": "I held back because I felt underappreciated", "signal": "axis2:entitlement", "target": "D_A2_DOMINANT"}
+      ]
+    },
+    {
+      "id": "D_A2_DOMINANT",
+      "parentId": "A2_Q3_EXTRA",
+      "type": "decision",
+      "rules": [
+        {"ifDominant": {"axis": "axis2", "pole": "contribution"}, "target": "A2_R_CONTRIBUTION"},
+        {"ifDominant": {"axis": "axis2", "pole": "entitlement"}, "target": "A2_R_ENTITLEMENT"}
+      ],
+      "defaultTarget": "A2_R_BALANCED"
+    },
+    {
+      "id": "A2_R_CONTRIBUTION",
+      "parentId": "D_A2_DOMINANT",
+      "type": "reflection",
+      "text": "You seemed oriented toward usefulness today. Contribution is not about doing extra forever; it is about seeing where your effort creates value.",
+      "target": "BRIDGE_2_3"
+    },
+    {
+      "id": "A2_R_ENTITLEMENT",
+      "parentId": "D_A2_DOMINANT",
+      "type": "reflection",
+      "text": "A need for recognition showed up today. That is human. The reframe is not to ignore it, but to ask: what value did I create before I asked what I deserved?",
+      "target": "BRIDGE_2_3"
+    },
+    {
+      "id": "A2_R_BALANCED",
+      "parentId": "D_A2_DOMINANT",
+      "type": "reflection",
+      "text": "You noticed both contribution and expectation. Healthy work has both: giving value and needing fair support. The order matters.",
+      "target": "BRIDGE_2_3"
+    },
+    {
+      "id": "BRIDGE_2_3",
+      "parentId": "A2_R_CONTRIBUTION/A2_R_ENTITLEMENT/A2_R_BALANCED",
+      "type": "bridge",
+      "text": "Now widen the lens. Beyond your own effort, who else was affected by today?",
+      "target": "A3_Q1_RADIUS"
+    },
+    {
+      "id": "A3_Q1_RADIUS",
+      "parentId": "BRIDGE_2_3",
+      "type": "question",
+      "axis": "axis3",
+      "text": "When you think about today's biggest pressure, who comes to mind first?",
+      "options": [
+        {"label": "Mostly me", "signal": "axis3:self", "target": "A3_Q2_PERSPECTIVE"},
+        {"label": "My immediate team", "signal": "axis3:other", "target": "A3_Q2_PERSPECTIVE"},
+        {"label": "A specific colleague who struggled", "signal": "axis3:other", "target": "A3_Q2_PERSPECTIVE"},
+        {"label": "The customer or end user", "signal": "axis3:other", "target": "A3_Q2_PERSPECTIVE"}
+      ]
+    },
+    {
+      "id": "A3_Q2_PERSPECTIVE",
+      "parentId": "A3_Q1_RADIUS",
+      "type": "question",
+      "axis": "axis3",
+      "text": "What did you understand about someone else's day?",
+      "options": [
+        {"label": "I mainly understood my own pressure", "signal": "axis3:self", "target": "A3_Q3_MEANING"},
+        {"label": "I noticed someone needed clarity", "signal": "axis3:other", "target": "A3_Q3_MEANING"},
+        {"label": "I saw how my work affected another person", "signal": "axis3:other", "target": "A3_Q3_MEANING"},
+        {"label": "I did not pause to consider others", "signal": "axis3:self", "target": "A3_Q3_MEANING"}
+      ]
+    },
+    {
+      "id": "A3_Q3_MEANING",
+      "parentId": "A3_Q2_PERSPECTIVE",
+      "type": "question",
+      "axis": "axis3",
+      "text": "What would be one small outward-facing action tomorrow?",
+      "options": [
+        {"label": "Ask a teammate what they need", "signal": "axis3:other", "target": "D_A3_DOMINANT"},
+        {"label": "Make my handoff clearer", "signal": "axis3:other", "target": "D_A3_DOMINANT"},
+        {"label": "Protect my own work first", "signal": "axis3:self", "target": "D_A3_DOMINANT"},
+        {"label": "Avoid extra involvement", "signal": "axis3:self", "target": "D_A3_DOMINANT"}
+      ]
+    },
+    {
+      "id": "D_A3_DOMINANT",
+      "parentId": "A3_Q3_MEANING",
+      "type": "decision",
+      "rules": [
+        {"ifDominant": {"axis": "axis3", "pole": "other"}, "target": "A3_R_OTHER"},
+        {"ifDominant": {"axis": "axis3", "pole": "self"}, "target": "A3_R_SELF"}
+      ],
+      "defaultTarget": "A3_R_BALANCED"
+    },
+    {
+      "id": "A3_R_OTHER",
+      "parentId": "D_A3_DOMINANT",
+      "type": "reflection",
+      "text": "Your attention widened beyond yourself today. That wider radius often turns pressure into purpose because your work becomes connected to people, not only tasks.",
+      "target": "D_SUMMARY"
+    },
+    {
+      "id": "A3_R_SELF",
+      "parentId": "D_A3_DOMINANT",
+      "type": "reflection",
+      "text": "Your attention stayed close to your own pressure today. That may be understandable. Tomorrow, try one small move that makes someone else's day easier.",
+      "target": "D_SUMMARY"
+    },
+    {
+      "id": "A3_R_BALANCED",
+      "parentId": "D_A3_DOMINANT",
+      "type": "reflection",
+      "text": "You held both your own needs and other people's needs in view. That is a practical form of maturity at work.",
+      "target": "D_SUMMARY"
+    },
+    {
+      "id": "D_SUMMARY",
+      "parentId": "A3_R_OTHER/A3_R_SELF/A3_R_BALANCED",
+      "type": "decision",
+      "rules": [
+        {"ifAllDominant": {"axis1": "internal", "axis2": "contribution", "axis3": "other"}, "target": "SUMMARY_GROWTH"},
+        {"ifAllDominant": {"axis1": "external", "axis2": "entitlement", "axis3": "self"}, "target": "SUMMARY_CONSTRICTED"}
+      ],
+      "defaultTarget": "SUMMARY_MIXED"
+    },
+    {
+      "id": "SUMMARY_GROWTH",
+      "parentId": "D_SUMMARY",
+      "type": "summary",
+      "text": "Today's pattern: you leaned toward agency, contribution, and a wider radius of concern. You described the day as '{OPEN_MOOD.answer}', and still found places to act, give, and consider others. Tomorrow, repeat one of those small choices deliberately.",
+      "target": "END"
+    },
+    {
+      "id": "SUMMARY_CONSTRICTED",
+      "parentId": "D_SUMMARY",
+      "type": "summary",
+      "text": "Today's pattern: pressure may have narrowed your attention. You described the day as '{OPEN_MOOD.answer}', and the tree surfaced external constraints, unmet expectations, and self-protection. No shame in that. Tomorrow's experiment: choose one controllable action, one contribution, and one person to consider.",
+      "target": "END"
+    },
+    {
+      "id": "SUMMARY_MIXED",
+      "parentId": "D_SUMMARY",
+      "type": "summary",
+      "text": "Today's pattern was mixed: {axis1.dominant} on agency, {axis2.dominant} on contribution, and {axis3.dominant} in radius. That is useful data, not a grade. Tomorrow, make one small choice that moves the day outward.",
+      "target": "END"
+    },
+    {
+      "id": "END",
+      "parentId": "SUMMARY_GROWTH/SUMMARY_CONSTRICTED/SUMMARY_MIXED",
+      "type": "end",
+      "text": "Reflection complete. See you tomorrow."
+    }
+  ]
+}
